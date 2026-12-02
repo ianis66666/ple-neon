@@ -1,0 +1,27 @@
+# Runs the official PLE kit check against this harness submission.
+# Expected first-run outcome: submission.yaml + files PASS, build runs on the
+# runner's Docker; the model stage FAILS until a model key/proxy is configured
+# (that is the known gap, not a broken pipeline — see PLAN.md).
+name: kit-check
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  kit-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out harness
+        uses: actions/checkout@v4
+        with:
+          path: my-harness
+      - name: Check out PLE kit
+        uses: actions/checkout@v4
+        with:
+          repository: google-research/ple
+          path: ple
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
+      - name: Run kit check
+        working-directory: ple
+        run: uv run python -m kit check ../my-harness
